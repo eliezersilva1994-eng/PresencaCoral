@@ -86,7 +86,7 @@ fun CalendarioScreen(
 
     Scaffold(
         topBar = {
-            BarraSuperior("Presença Coral") {
+            BarraSuperior("Coral") {
                 BotaoIcone(R.drawable.ic_pessoas, "Integrantes", aoAbrirIntegrantes)
                 BotaoIcone(R.drawable.ic_relatorio, "Relatório mensal", aoAbrirRelatorio)
                 BotaoIcone(R.drawable.ic_sair, "Sair", vm::sair)

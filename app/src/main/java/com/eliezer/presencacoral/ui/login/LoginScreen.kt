@@ -1,5 +1,6 @@
 package com.eliezer.presencacoral.ui.login
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.eliezer.presencacoral.R
 import com.eliezer.presencacoral.auth.LoginUiState
 import com.eliezer.presencacoral.auth.LoginViewModel
 import com.eliezer.presencacoral.ui.theme.PresencaCoralTheme
@@ -74,9 +77,13 @@ private fun LoginConteudo(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("♪", style = MaterialTheme.typography.displayMedium, color = cores.secondary)
+            Image(
+                painter = painterResource(R.drawable.logo_coral),
+                contentDescription = "Símbolo do Coral",
+                modifier = Modifier.size(120.dp)
+            )
             Text(
-                "Presença Coral",
+                "Coral",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = cores.primary
