@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -14,7 +15,7 @@ import androidx.compose.ui.unit.dp
 
 /** Tela provisória depois do login. Será substituída pelo calendário. */
 @Composable
-fun HomeScreen(email: String, aoSair: () -> Unit) {
+fun HomeScreen(email: String, aoAbrirIntegrantes: () -> Unit, aoSair: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -29,6 +30,7 @@ fun HomeScreen(email: String, aoSair: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Button(onClick = aoAbrirIntegrantes) { Text("Integrantes") }
         OutlinedButton(onClick = aoSair) { Text("Sair") }
     }
 }
