@@ -26,7 +26,7 @@ A presença era registrada em um caderno e, no fim do mês, alguém precisava co
 - Frequência por integrante e alerta de faltas seguidas
 
 **Relatórios e comunicação**
-- Relatório mensal em Excel e PDF, por naipe (Sopranos, Contraltos, Tenores, Baixos) e em ordem alfabética
+- Relatório mensal em Excel e PDF no mesmo modelo da planilha de frequência do coral (naipes B, C, S, T e ordem alfabética)
 - Mensagens prontas para o grupo do WhatsApp (apresentação e agenda da semana)
 - Lembretes antes das apresentações
 
@@ -54,15 +54,18 @@ O arquivo `app/google-services.json` não está no repositório. Para rodar, cri
 
 - [x] Estrutura do projeto
 - [x] Configuração do Firebase
-- [ ] Login
-- [ ] Camada de dados no Firestore
-- [ ] Calendário mensal
-- [ ] Detalhes e edição de eventos
-- [ ] Tela de presença
-- [ ] Cadastro de integrantes
-- [ ] Relatório em Excel e PDF
-- [ ] Mensagens para o WhatsApp
-- [ ] Lembretes e extras
+- [x] Login
+- [x] Camada de dados no Firestore
+- [x] Cadastro de integrantes e importação da planilha
+- [x] Calendário mensal com semana base, feriados e exceções
+- [x] Detalhes e edição de ensaios e apresentações
+- [x] Tela de presença
+- [x] Relatório mensal em Excel e PDF no modelo da planilha do coral
+- [x] Mensagens para o WhatsApp (evento e agenda da semana)
+- [ ] Período de ensaios e recessos configurável pelo app
+- [ ] Modelos de semana e cópia da semana anterior
+- [ ] Lembretes antes das apresentações
+- [ ] Checklist de equipamento e biblioteca de repertório
 
 ## Autor
 

@@ -12,6 +12,14 @@ import java.time.temporal.TemporalAdjusters
  */
 object AgendaPadrao {
 
+    /**
+     * Primeiro dia em que a semana base vale. Antes disso (recesso de janeiro),
+     * o calendário só mostra o que for cadastrado à mão.
+     */
+    val inicioDosEnsaios: LocalDate = LocalDate.of(2027, 2, 1)
+
+    val localPadrao = "Sede do Coral"
+
     val inicioPadrao: LocalTime = LocalTime.of(19, 0)
     val fimPadrao: LocalTime = LocalTime.of(21, 0)
 

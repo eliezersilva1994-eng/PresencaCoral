@@ -37,7 +37,8 @@ data class Evento(
     val horarios: Map<String, String> = emptyMap(), // ex.: "Chegada" -> "18:00"
     val motivo: MotivoSemEnsaio? = null,
     val cancelado: Boolean = false,
-    val presencas: Map<String, Marcacao> = emptyMap() // id do integrante -> marcação
+    val presencas: Map<String, Marcacao> = emptyMap(), // id do integrante -> marcação
+    val gravado: Boolean = false // true quando veio do banco (e não calculado pela semana base)
 ) {
     val ehBase: Boolean get() = id == idBase(data)
 
@@ -58,6 +59,11 @@ data class Evento(
 
     companion object {
         const val COLECAO = "eventos"
+
+        // Nomes dos horários de uma apresentação
+        const val HORA_CHEGADA = "Chegada"
+        const val HORA_MONTAGEM = "Montagem do equipamento"
+        const val HORA_ENSAIO = "Ensaio do coro"
 
         fun idBase(data: LocalDate) = "$data-base"
 
@@ -88,7 +94,8 @@ data class Evento(
                 horarios = (doc.get("horarios") as? Map<String, String>).orEmpty(),
                 motivo = doc.getString("motivo")?.let { m -> MotivoSemEnsaio.entries.firstOrNull { it.name == m } },
                 cancelado = doc.getBoolean("cancelado") ?: false,
-                presencas = presencas
+                presencas = presencas,
+                gravado = true
             )
         }
     }

@@ -14,32 +14,44 @@ import java.time.LocalTime
 
 class AgendaTest {
 
-    private fun nov(dia: Int) = LocalDate.of(2026, 11, dia)
+    private fun fev(dia: Int) = LocalDate.of(2027, 2, dia)
 
     @Test
     fun diaSemAlteracaoMostraOEnsaioDaSemanaBase() {
-        val eventos = Agenda.eventosDoDia(nov(3), emptyList()) // terça
+        val eventos = Agenda.eventosDoDia(fev(2), emptyList()) // terça
         assertEquals(1, eventos.size)
         assertTrue(eventos[0].ehBase)
         assertEquals(Naipe.GRAVES, eventos[0].naipes)
     }
 
     @Test
-    fun fimDeSemanaSemNadaGravadoFicaVazio() {
-        assertTrue(Agenda.eventosDoDia(nov(29), emptyList()).isEmpty()) // domingo
+    fun antesDoInicioDosEnsaiosNaoHaSemanaBase() {
+        assertTrue(Agenda.eventosDoDia(LocalDate.of(2027, 1, 12), emptyList()).isEmpty())
     }
 
     @Test
-    fun recessoSubstituiOEnsaioDaSemanaBase() {
-        val recesso = Evento(Evento.idBase(nov(2)), nov(2), TipoEvento.SEM_ENSAIO, motivo = MotivoSemEnsaio.FERIADO)
-        val eventos = Agenda.eventosDoDia(nov(2), listOf(recesso))
-        assertEquals(listOf(recesso), eventos)
+    fun fimDeSemanaSemNadaGravadoFicaVazio() {
+        assertTrue(Agenda.eventosDoDia(fev(7), emptyList()).isEmpty()) // domingo
+    }
+
+    @Test
+    fun feriadoSubstituiOEnsaioAutomaticamente() {
+        val eventos = Agenda.eventosDoDia(fev(8), emptyList()) // segunda de Carnaval
+        assertEquals(1, eventos.size)
+        assertEquals(TipoEvento.SEM_ENSAIO, eventos[0].tipo)
+        assertEquals("Feriado - Carnaval", Agenda.rotulo(eventos[0]))
+    }
+
+    @Test
+    fun recessoGravadoSubstituiOEnsaio() {
+        val recesso = Evento(Evento.idBase(fev(1)), fev(1), TipoEvento.SEM_ENSAIO, motivo = MotivoSemEnsaio.RECESSO)
+        assertEquals(listOf(recesso), Agenda.eventosDoDia(fev(1), listOf(recesso)))
     }
 
     @Test
     fun apresentacaoSeSomaAoEnsaioDoDia() {
-        val apresentacao = Evento("x", nov(4), TipoEvento.APRESENTACAO, Naipe.TODOS, "Teatro da UFU", inicio = LocalTime.of(20, 0))
-        val eventos = Agenda.eventosDoDia(nov(4), listOf(apresentacao))
+        val apresentacao = Evento("x", fev(3), TipoEvento.APRESENTACAO, Naipe.TODOS, "Teatro da UFU", inicio = LocalTime.of(20, 0))
+        val eventos = Agenda.eventosDoDia(fev(3), listOf(apresentacao))
         assertEquals(2, eventos.size)
         assertTrue(eventos[0].ehBase)          // ensaio das 19h vem primeiro
         assertEquals("x", eventos[1].id)
@@ -52,13 +64,13 @@ class AgendaTest {
         assertEquals("Ensaio GERAL", Agenda.rotuloDosNaipes(Naipe.TODOS))
         assertEquals("Ensaio MULHERES", Agenda.rotuloDosNaipes(Naipe.MULHERES))
         assertEquals("Ensaio HOMENS", Agenda.rotuloDosNaipes(Naipe.HOMENS))
-        val apresentacao = Evento("x", nov(24), TipoEvento.APRESENTACAO, titulo = "Teatro da UFU")
+        val apresentacao = Evento("x", fev(20), TipoEvento.APRESENTACAO, titulo = "Teatro da UFU")
         assertEquals("Apresentação - Teatro da UFU", Agenda.rotulo(apresentacao))
     }
 
     @Test
     fun convocacaoRespeitaNaipesECancelamento() {
-        val graves = Agenda.ensaioBase(nov(3))!!
+        val graves = Agenda.ensaioBase(fev(2))!!
         assertTrue(Agenda.convocado(graves, Naipe.BAIXO))
         assertFalse(Agenda.convocado(graves, Naipe.SOPRANO))
         assertFalse(Agenda.convocado(graves.copy(cancelado = true), Naipe.BAIXO))

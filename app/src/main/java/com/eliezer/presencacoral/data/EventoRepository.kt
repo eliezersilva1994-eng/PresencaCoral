@@ -30,6 +30,14 @@ class EventoRepository(private val db: FirebaseFirestore = FirebaseFirestore.get
         awaitClose { registro.remove() }
     }
 
+    /** Busca uma vez (sem ficar observando) os eventos gravados entre duas datas. */
+    suspend fun buscarPeriodo(inicio: LocalDate, fim: LocalDate): List<Evento> =
+        colecao
+            .whereGreaterThanOrEqualTo("data", inicio.toString())
+            .whereLessThanOrEqualTo("data", fim.toString())
+            .get().aguardar()
+            .documents.mapNotNull(Evento::deDocumento)
+
     /** Cria ou altera um evento. As presenças já marcadas são mantidas. */
     suspend fun salvar(evento: Evento): String {
         val doc = if (evento.id.isBlank()) colecao.document() else colecao.document(evento.id)
@@ -57,7 +65,9 @@ class EventoRepository(private val db: FirebaseFirestore = FirebaseFirestore.get
             "marcadoPor" to marcadoPor,
             "hora" to LocalTime.now().withNano(0).toString()
         )
-        val dados = evento.paraMapa() + ("presencas" to mapOf(integranteId to marcacao))
+        val presenca = mapOf("presencas" to mapOf(integranteId to marcacao))
+        // Se o evento já está gravado, mexe só na presença, sem sobrescrever o resto.
+        val dados = if (evento.gravado) presenca else evento.paraMapa() + presenca
         colecao.document(evento.id).set(dados, SetOptions.merge()).aguardar()
     }
 

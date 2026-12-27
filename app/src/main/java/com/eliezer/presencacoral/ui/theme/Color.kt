@@ -26,6 +26,7 @@ object CoresEvento {
     val VozesAgudas = Color(0xFF6F93C2)
     val VozesGraves = Color(0xFF3E5F8A)
     val EnsaioGeral = Marinho
+    val OutrosNaipes = Color(0xFF5677A6) // mulheres, homens ou outra combinação
     val Apresentacao = Dourado
     val SemEnsaio = Color(0xFFB9B4A8)  // recesso, feriado, folga
     val Cancelado = Vinho
