@@ -33,6 +33,7 @@ import com.eliezer.presencacoral.data.Evento
 import com.eliezer.presencacoral.data.TipoEvento
 import com.eliezer.presencacoral.ui.AppViewModel
 import com.eliezer.presencacoral.ui.calendario.CalendarioScreen
+import com.eliezer.presencacoral.ui.configuracoes.ConfiguracoesScreen
 import com.eliezer.presencacoral.ui.evento.EditarEventoScreen
 import com.eliezer.presencacoral.ui.evento.EventoScreen
 import com.eliezer.presencacoral.ui.integrantes.IntegrantesScreen
@@ -58,7 +59,7 @@ private fun MarcaDagua() {
     }
 }
 
-private enum class Tela { CALENDARIO, EVENTO, EDITAR, PRESENCA, INTEGRANTES, RELATORIO }
+private enum class Tela { CALENDARIO, EVENTO, EDITAR, PRESENCA, INTEGRANTES, RELATORIO, CONFIGURACOES }
 
 class MainActivity : ComponentActivity() {
 
@@ -100,6 +101,7 @@ private fun AppLogado(vm: AppViewModel) {
     val integrantes by vm.integrantes.collectAsState()
     val mes by vm.mes.collectAsState()
     val pendentes by vm.pendentes.collectAsState()
+    val configAgenda by vm.configAgenda.collectAsState()
 
     val evento: Evento? = eventoId?.let { vm.eventoPorId(agenda, it) }
 
@@ -118,7 +120,8 @@ private fun AppLogado(vm: AppViewModel) {
                 editar(Evento(id = "", data = dia, tipo = TipoEvento.APRESENTACAO))
             },
             aoAbrirIntegrantes = { tela = Tela.INTEGRANTES },
-            aoAbrirRelatorio = { tela = Tela.RELATORIO }
+            aoAbrirRelatorio = { tela = Tela.RELATORIO },
+            aoAbrirConfiguracoes = { tela = Tela.CONFIGURACOES }
         )
 
         Tela.EVENTO -> if (evento != null) EventoScreen(
@@ -139,6 +142,7 @@ private fun AppLogado(vm: AppViewModel) {
             } else {
                 EditarEventoScreen(
                     inicial = rascunho,
+                    config = configAgenda,
                     aoVoltar = { tela = if (rascunho.id.isBlank()) Tela.CALENDARIO else Tela.EVENTO },
                     aoSalvar = { salvo ->
                         vm.salvarEvento(salvo)
@@ -164,5 +168,13 @@ private fun AppLogado(vm: AppViewModel) {
         Tela.INTEGRANTES -> IntegrantesScreen(aoVoltar = { tela = Tela.CALENDARIO })
 
         Tela.RELATORIO -> RelatorioScreen(vm, mes, aoVoltar = { tela = Tela.CALENDARIO })
+
+        Tela.CONFIGURACOES -> ConfiguracoesScreen(
+            atual = configAgenda,
+            email = vm.emailAtual(),
+            aoSalvar = { vm.salvarConfigAgenda(it); tela = Tela.CALENDARIO },
+            aoSair = vm::sair,
+            aoVoltar = { tela = Tela.CALENDARIO }
+        )
     }
 }

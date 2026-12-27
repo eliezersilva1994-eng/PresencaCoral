@@ -50,6 +50,14 @@ A presença era registrada em um caderno e, no fim do mês, alguém precisava co
 
 O arquivo `app/google-services.json` não está no repositório. Para rodar, crie um projeto no Firebase, registre um app Android com o pacote `com.eliezer.presencacoral` e coloque o arquivo baixado na pasta `app`.
 
+## Como publicar uma atualização
+
+1. Aumente o `versionCode` (e o `versionName`) em `app/build.gradle.kts`.
+2. Gere o APK em **Build → Generate Signed App Bundle or APK → APK**, com a chave do projeto.
+3. Envie o APK para um lugar com link (por exemplo, o Google Drive).
+4. No console do Firebase, em **Firestore → configuracoes → app**, atualize os campos `versao` (número igual ao novo `versionCode`) e `link`.
+5. Quem estiver com a versão antiga verá o aviso **"Há uma nova versão do app"** no calendário.
+
 ## Roadmap
 
 - [x] Estrutura do projeto
@@ -62,8 +70,10 @@ O arquivo `app/google-services.json` não está no repositório. Para rodar, cri
 - [x] Tela de presença
 - [x] Relatório mensal em Excel e PDF no modelo da planilha do coral
 - [x] Mensagens para o WhatsApp (evento e agenda da semana)
-- [ ] Período de ensaios e recessos configurável pelo app
-- [ ] Modelos de semana e cópia da semana anterior
+- [x] Período de ensaios, recessos, horário e local configuráveis pelo app
+- [x] Copiar as alterações da semana anterior
+- [x] Aviso de nova versão do app
+- [ ] Modelos de semana
 - [ ] Lembretes antes das apresentações
 - [ ] Checklist de equipamento e biblioteca de repertório
 

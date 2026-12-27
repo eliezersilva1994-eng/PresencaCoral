@@ -10,9 +10,9 @@ import java.time.LocalTime
 /** Regras do calendário: junta a semana base com o que foi gravado no banco. */
 object Agenda {
 
-    /** Ensaio da semana base para a data (sem olhar feriados), ou null se não houver. */
-    fun ensaioBase(data: LocalDate): Evento? {
-        if (data.isBefore(AgendaPadrao.inicioDosEnsaios)) return null
+    /** Ensaio da semana base para a data (sem olhar feriados e recessos), ou null se não houver. */
+    fun ensaioBase(data: LocalDate, config: ConfigAgenda = ConfigAgenda.PADRAO): Evento? {
+        if (!config.semanaBaseVale(data)) return null
         val naipes = AgendaPadrao.naipesPrevistos(data)
         if (naipes.isEmpty()) return null
         return Evento(
@@ -20,43 +20,47 @@ object Agenda {
             data = data,
             tipo = TipoEvento.ENSAIO,
             naipes = naipes,
-            inicio = AgendaPadrao.inicioPadrao,
-            fim = AgendaPadrao.fimPadrao,
-            local = AgendaPadrao.localPadrao
+            inicio = config.inicio,
+            fim = config.fim,
+            local = config.local
         )
     }
 
-    /** O que a semana base prevê para o dia: feriado, ensaio ou nada. */
-    fun previstoNoDia(data: LocalDate): Evento? {
+    /** O que a semana base prevê para o dia: feriado, recesso, ensaio ou nada. */
+    fun previstoNoDia(data: LocalDate, config: ConfigAgenda = ConfigAgenda.PADRAO): Evento? {
         val feriado = Feriados.nome(data)
         if (feriado != null) {
-            return Evento(
-                id = Evento.idBase(data),
-                data = data,
-                tipo = TipoEvento.SEM_ENSAIO,
-                motivo = MotivoSemEnsaio.FERIADO,
-                titulo = feriado
-            )
+            return Evento(Evento.idBase(data), data, TipoEvento.SEM_ENSAIO, motivo = MotivoSemEnsaio.FERIADO, titulo = feriado)
         }
-        return ensaioBase(data)
+        val ensaio = ensaioBase(data, config) ?: return null
+        val recesso = config.recessoEm(data)
+        if (recesso != null) {
+            return Evento(ensaio.id, data, TipoEvento.SEM_ENSAIO, motivo = MotivoSemEnsaio.RECESSO, titulo = recesso.nome)
+        }
+        return ensaio
     }
 
     /**
      * Eventos de um dia: os gravados no banco e, se o regente não alterou o
      * dia, o que a semana base prevê. Em ordem de horário.
      */
-    fun eventosDoDia(data: LocalDate, gravados: List<Evento>): List<Evento> {
+    fun eventosDoDia(data: LocalDate, gravados: List<Evento>, config: ConfigAgenda = ConfigAgenda.PADRAO): List<Evento> {
         val doDia = gravados.filter { it.data == data }
-        val base = if (doDia.none { it.ehBase }) listOfNotNull(previstoNoDia(data)) else emptyList()
+        val base = if (doDia.none { it.ehBase }) listOfNotNull(previstoNoDia(data, config)) else emptyList()
         return (doDia + base)
             .sortedWith(compareBy<Evento>({ it.inicio ?: LocalTime.MIN }, { it.tipo.ordinal }))
     }
 
     /** Eventos de um período, dia a dia. */
-    fun eventosDoPeriodo(inicio: LocalDate, fim: LocalDate, gravados: List<Evento>): List<Evento> =
+    fun eventosDoPeriodo(
+        inicio: LocalDate,
+        fim: LocalDate,
+        gravados: List<Evento>,
+        config: ConfigAgenda = ConfigAgenda.PADRAO
+    ): List<Evento> =
         generateSequence(inicio) { it.plusDays(1) }
             .takeWhile { !it.isAfter(fim) }
-            .flatMap { eventosDoDia(it, gravados).asSequence() }
+            .flatMap { eventosDoDia(it, gravados, config).asSequence() }
             .toList()
 
     /** Nome do evento como aparece na planilha ("Vozes GRAVES", "Apresentação - Teatro"...). */

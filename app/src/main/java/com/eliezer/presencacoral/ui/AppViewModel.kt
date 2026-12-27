@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eliezer.presencacoral.agenda.Agenda
 import com.eliezer.presencacoral.agenda.AgendaPadrao
+import com.eliezer.presencacoral.agenda.ConfigAgenda
 import com.eliezer.presencacoral.auth.AuthRepository
 import com.eliezer.presencacoral.data.ConfigRepository
 import com.eliezer.presencacoral.data.DadosRelatorio
@@ -12,6 +13,7 @@ import com.eliezer.presencacoral.data.EventoRepository
 import com.eliezer.presencacoral.data.Integrante
 import com.eliezer.presencacoral.data.IntegranteRepository
 import com.eliezer.presencacoral.data.MotivoSemEnsaio
+import com.eliezer.presencacoral.data.VersaoApp
 import com.eliezer.presencacoral.relatorio.RelatorioMensal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,8 +66,18 @@ class AppViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** Todos os eventos da janela do mês (gravados + semana base), por dia. */
-    val agenda: StateFlow<Map<LocalDate, List<Evento>>> = combine(_mes, gravados) { m, g ->
-        Agenda.eventosDoPeriodo(inicioDaJanela(m), fimDaJanela(m), g).groupBy { it.data }
+    /** Período de ensaios, recessos, horário e local padrão (tela Configurações). */
+    val configAgenda: StateFlow<ConfigAgenda> = config.observarAgenda()
+        .catch { emit(ConfigAgenda.PADRAO) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ConfigAgenda.PADRAO)
+
+    /** Versão mais nova publicada (para avisar que há atualização). */
+    val versaoPublicada: StateFlow<VersaoApp?> = config.observarVersao()
+        .catch { emit(null) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val agenda: StateFlow<Map<LocalDate, List<Evento>>> = combine(_mes, gravados, configAgenda) { m, g, c ->
+        Agenda.eventosDoPeriodo(inicioDaJanela(m), fimDaJanela(m), g, c).groupBy { it.data }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     val integrantes: StateFlow<List<Integrante>> = integrantesRepo.observarTodos()
@@ -94,6 +106,39 @@ class AppViewModel(
     }
 
     fun salvarEvento(e: Evento) = executar("Salvo.") { eventos.salvar(e) }
+
+    fun salvarConfigAgenda(c: ConfigAgenda) = executar("Configurações salvas.") { config.salvarAgenda(c) }
+
+    /**
+     * Repete nesta semana as alterações da semana anterior (ensaios mudados,
+     * apresentações, dias sem ensaio). Dias desta semana que já foram alterados não são mexidos,
+     * e as presenças não são copiadas.
+     */
+    fun copiarSemanaAnterior(segunda: LocalDate) {
+        viewModelScope.launch {
+            runCatching {
+                val anterior = segunda.minusDays(7)
+                val origem = eventos.buscarPeriodo(anterior, anterior.plusDays(6))
+                val ocupados = eventos.buscarPeriodo(segunda, segunda.plusDays(6)).map { it.data }.toSet()
+                val copias = origem
+                    .filter { it.data.plusDays(7) !in ocupados }
+                    .map { e ->
+                        val nova = e.data.plusDays(7)
+                        e.copy(
+                            id = if (e.ehBase) Evento.idBase(nova) else "",
+                            data = nova,
+                            presencas = emptyMap(),
+                            cancelado = false,
+                            gravado = false
+                        )
+                    }
+                copias.forEach { eventos.salvar(it) }
+                copias.size
+            }.onSuccess { n ->
+                _mensagem.value = if (n == 0) "A semana anterior não tem alterações para copiar." else "Semana copiada ($n eventos)."
+            }.onFailure { _mensagem.value = "Não foi possível copiar a semana. Confira a internet." }
+        }
+    }
 
     fun excluirEvento(e: Evento) = executar("Excluído.") { eventos.excluir(e.id) }
 
@@ -138,9 +183,12 @@ class AppViewModel(
         return RelatorioMensal.montar(
             mes, dados, gravadosDoMes, integrantes.value,
             // "Só até hoje" só faz sentido no mês atual; meses passados e futuros saem completos.
-            ate = if (soAteHoje && mes == YearMonth.from(hoje)) hoje else mes.atEndOfMonth()
+            ate = if (soAteHoje && mes == YearMonth.from(hoje)) hoje else mes.atEndOfMonth(),
+            config = configAgenda.value
         )
     }
+
+    fun emailAtual(): String = auth.usuarioAtual?.email.orEmpty()
 
     fun sair() = auth.sair()
 }

@@ -1,5 +1,7 @@
 package com.eliezer.presencacoral.ui.calendario
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -33,6 +36,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.core.content.pm.PackageInfoCompat
 import com.eliezer.presencacoral.R
 import com.eliezer.presencacoral.agenda.AgendaPadrao
 import com.eliezer.presencacoral.compartilhar.Compartilhar
@@ -71,7 +77,8 @@ fun CalendarioScreen(
     aoAbrirEvento: (Evento) -> Unit,
     aoNovoEvento: (LocalDate) -> Unit,
     aoAbrirIntegrantes: () -> Unit,
-    aoAbrirRelatorio: () -> Unit
+    aoAbrirRelatorio: () -> Unit,
+    aoAbrirConfiguracoes: () -> Unit
 ) {
     val mes by vm.mes.collectAsState()
     val dia by vm.diaSelecionado.collectAsState()
@@ -79,6 +86,13 @@ fun CalendarioScreen(
     val mensagem by vm.mensagem.collectAsState()
     val contexto = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
+    val publicada by vm.versaoPublicada.collectAsState()
+    val versaoInstalada = remember {
+        runCatching {
+            PackageInfoCompat.getLongVersionCode(contexto.packageManager.getPackageInfo(contexto.packageName, 0))
+        }.getOrDefault(Long.MAX_VALUE)
+    }
+    var confirmarCopia by remember { mutableStateOf(false) }
 
     LaunchedEffect(mensagem) {
         mensagem?.let { snackbar.showSnackbar(it); vm.limparMensagem() }
@@ -90,7 +104,7 @@ fun CalendarioScreen(
             BarraSuperior("Coral") {
                 BotaoIcone(R.drawable.ic_pessoas, "Integrantes", aoAbrirIntegrantes)
                 BotaoIcone(R.drawable.ic_relatorio, "Relatório mensal", aoAbrirRelatorio)
-                BotaoIcone(R.drawable.ic_sair, "Sair", vm::sair)
+                BotaoIcone(R.drawable.ic_configuracoes, "Configurações", aoAbrirConfiguracoes)
             }
         },
         floatingActionButton = {
@@ -109,6 +123,10 @@ fun CalendarioScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
+            publicada?.takeIf { it.versao > versaoInstalada }?.let { nova ->
+                AvisoNovaVersao { contexto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(nova.link))) }
+                Spacer(Modifier.height(8.dp))
+            }
             CabecalhoMes(mes, aoAnterior = { vm.mudarMes(-1) }, aoProximo = { vm.mudarMes(1) })
             GradeDoMes(mes, dia, agenda, aoSelecionar = vm::selecionarDia)
             Spacer(Modifier.height(8.dp))
@@ -116,13 +134,12 @@ fun CalendarioScreen(
             Spacer(Modifier.height(16.dp))
 
             val doDia = agenda[dia].orEmpty()
+            Text(
+                formatoDia.format(dia).replaceFirstChar { it.uppercase() },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    formatoDia.format(dia).replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
                 TextButton(onClick = {
                     val segunda = AgendaPadrao.inicioDaSemana(dia)
                     val semana = (0L..6L).flatMap { agenda[segunda.plusDays(it)].orEmpty() }
@@ -130,8 +147,9 @@ fun CalendarioScreen(
                 }) {
                     Icone(R.drawable.ic_compartilhar, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Semana")
+                    Text("Enviar semana")
                 }
+                TextButton(onClick = { confirmarCopia = true }) { Text("Copiar semana anterior") }
             }
             Spacer(Modifier.height(8.dp))
             if (doDia.isEmpty()) {
@@ -146,6 +164,44 @@ fun CalendarioScreen(
                 Spacer(Modifier.height(8.dp))
             }
             Spacer(Modifier.height(80.dp)) // espaço para o botão +
+        }
+    }
+
+    if (confirmarCopia) {
+        val segunda = AgendaPadrao.inicioDaSemana(dia)
+        AlertDialog(
+            onDismissRequest = { confirmarCopia = false },
+            title = { Text("Copiar a semana anterior?") },
+            text = {
+                Text(
+                    "As mudanças da semana de ${segunda.minusDays(7).format(DateTimeFormatter.ofPattern("dd/MM"))} " +
+                        "(ensaios alterados, apresentações e dias sem ensaio) serão repetidas nesta semana. " +
+                        "Dias desta semana que já foram alterados não serão mexidos, e as presenças não são copiadas."
+                )
+            },
+            confirmButton = { TextButton(onClick = { confirmarCopia = false; vm.copiarSemanaAnterior(segunda) }) { Text("Copiar") } },
+            dismissButton = { TextButton(onClick = { confirmarCopia = false }) { Text("Cancelar") } }
+        )
+    }
+}
+
+@Composable
+private fun AvisoNovaVersao(aoBaixar: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Há uma nova versão do app.",
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = aoBaixar) {
+                Icone(R.drawable.ic_baixar, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Baixar")
+            }
         }
     }
 }

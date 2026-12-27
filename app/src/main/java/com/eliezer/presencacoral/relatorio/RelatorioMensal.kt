@@ -1,6 +1,7 @@
 package com.eliezer.presencacoral.relatorio
 
 import com.eliezer.presencacoral.agenda.Agenda
+import com.eliezer.presencacoral.agenda.ConfigAgenda
 import com.eliezer.presencacoral.data.DadosRelatorio
 import com.eliezer.presencacoral.data.Evento
 import com.eliezer.presencacoral.data.Integrante
@@ -45,10 +46,11 @@ data class RelatorioMensal(
             dados: DadosRelatorio,
             gravados: List<Evento>,
             integrantes: List<Integrante>,
-            ate: LocalDate = LocalDate.now()
+            ate: LocalDate = LocalDate.now(),
+            config: ConfigAgenda = ConfigAgenda.PADRAO
         ): RelatorioMensal {
             val fim = minOf(mes.atEndOfMonth(), ate)
-            val eventos = Agenda.eventosDoPeriodo(mes.atDay(1), fim, gravados).filter(Agenda::contaPresenca)
+            val eventos = Agenda.eventosDoPeriodo(mes.atDay(1), fim, gravados, config).filter(Agenda::contaPresenca)
             val colunas = eventos.map { ColunaRelatorio(it.data, Agenda.rotulo(it)) }
 
             val linhas = integrantes

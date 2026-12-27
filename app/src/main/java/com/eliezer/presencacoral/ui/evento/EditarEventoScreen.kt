@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.eliezer.presencacoral.agenda.AgendaPadrao
+import com.eliezer.presencacoral.agenda.ConfigAgenda
 import com.eliezer.presencacoral.agenda.Horas
 import com.eliezer.presencacoral.data.Evento
 import com.eliezer.presencacoral.data.MotivoSemEnsaio
@@ -44,14 +45,14 @@ import java.util.Locale
 private val formatoData = DateTimeFormatter.ofPattern("EEEE, dd/MM/yyyy", Locale.forLanguageTag("pt-BR"))
 
 @Composable
-fun EditarEventoScreen(inicial: Evento, aoVoltar: () -> Unit, aoSalvar: (Evento) -> Unit) {
+fun EditarEventoScreen(inicial: Evento, config: ConfigAgenda, aoVoltar: () -> Unit, aoSalvar: (Evento) -> Unit) {
     BackHandler(onBack = aoVoltar)
 
     var tipo by rememberSaveable { mutableStateOf(inicial.tipo) }
     var naipes by remember { mutableStateOf(inicial.naipes) }
     var titulo by rememberSaveable { mutableStateOf(inicial.titulo) }
-    var inicio by rememberSaveable { mutableStateOf(Horas.escrever(inicial.inicio ?: AgendaPadrao.inicioPadrao)) }
-    var fim by rememberSaveable { mutableStateOf(Horas.escrever(inicial.fim ?: if (inicial.tipo == TipoEvento.ENSAIO) AgendaPadrao.fimPadrao else null)) }
+    var inicio by rememberSaveable { mutableStateOf(Horas.escrever(inicial.inicio ?: config.inicio)) }
+    var fim by rememberSaveable { mutableStateOf(Horas.escrever(inicial.fim ?: if (inicial.tipo == TipoEvento.ENSAIO) config.fim else null)) }
     var local by rememberSaveable { mutableStateOf(inicial.local) }
     var roupa by rememberSaveable { mutableStateOf(inicial.roupa) }
     var chegada by rememberSaveable { mutableStateOf(inicial.horarios[Evento.HORA_CHEGADA].orEmpty()) }
@@ -64,6 +65,8 @@ fun EditarEventoScreen(inicial: Evento, aoVoltar: () -> Unit, aoSalvar: (Evento)
 
     fun mudarTipo(novo: TipoEvento) {
         tipo = novo
+        if (novo == TipoEvento.ENSAIO && local.isBlank()) local = config.local
+        if (novo == TipoEvento.ENSAIO && fim.isBlank()) fim = Horas.escrever(config.fim)
         if (novo != TipoEvento.SEM_ENSAIO && naipes.isEmpty()) {
             naipes = if (novo == TipoEvento.APRESENTACAO) Naipe.TODOS
             else AgendaPadrao.naipesPrevistos(inicial.data).ifEmpty { Naipe.TODOS }
