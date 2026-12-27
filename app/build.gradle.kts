@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
 }
+
+// Dados da chave de assinatura. Ficam no arquivo keystore.properties, na raiz do projeto,
+// que NÃO vai para o GitHub (está no .gitignore). Sem o arquivo, o app usa a chave de depuração.
+val chave = Properties().apply {
+    val arquivo = rootProject.file("keystore.properties")
+    if (arquivo.exists()) arquivo.inputStream().use { load(it) }
+}
+val temChave = chave.getProperty("storeFile") != null
 
 android {
     namespace = "com.eliezer.presencacoral"
@@ -20,11 +30,28 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (temChave) {
+            create("coral") {
+                storeFile = file(chave.getProperty("storeFile"))
+                storePassword = chave.getProperty("storePassword")
+                keyAlias = chave.getProperty("keyAlias")
+                keyPassword = chave.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             optimization {
                 enable = false
             }
+            if (temChave) signingConfig = signingConfigs.getByName("coral")
+        }
+        debug {
+            // A mesma chave também no botão Run: assim o app instalado pelo cabo
+            // pode ser atualizado depois, de qualquer computador que tenha a chave.
+            if (temChave) signingConfig = signingConfigs.getByName("coral")
         }
     }
     compileOptions {
