@@ -1,56 +1,68 @@
 # Presença Coral
 
-Aplicativo Android para registro de presença nos ensaios de um coral, substituindo o caderno de assinaturas.
+Aplicativo Android para o regente e os bolsistas de um coral organizarem a agenda de ensaios e apresentações, registrarem a presença dos coralistas e gerarem o relatório mensal.
 
 > **Status:** em desenvolvimento
 
 ## O problema
 
-Em cada ensaio, os integrantes assinavam um caderno. No fim do mês, alguém precisava contar as presenças à mão, naipe por naipe. Além disso, a agenda de ensaios muda de semana para semana: um naipe pode ser remanejado para outro dia, e há ensaios gerais com todos os naipes juntos.
+A presença era registrada em um caderno e, no fim do mês, alguém precisava contar tudo à mão, naipe por naipe. A agenda também muda com frequência: há uma semana base de ensaios, mas semanas com apresentação reorganizam os dias, juntam naipes ou viram folga.
 
-## Como funciona
+## Funcionalidades
 
-1. O tablet fica disponível no ensaio.
-2. O app reconhece a data do dia automaticamente e mostra apenas os naipes que ensaiam naquele dia.
-3. O integrante escolhe o seu naipe (Sopranos, Contraltos, Tenores ou Baixos), toca no próprio nome e confirma a presença.
-4. O coordenador, em uma área protegida por PIN, define a cada semana quais naipes ensaiam em cada dia.
-5. No fim do mês, o app exporta uma planilha Excel (`.xlsx`) editável com:
-   - uma aba **Geral**, com todos os integrantes nas linhas e cada data de ensaio do mês nas colunas;
-   - uma aba **por naipe**, com as datas exatas em que aquele naipe ensaiou.
+**Agenda**
+- Calendário mensal com cores por tipo de evento (ensaio de naipe, ensaio geral, apresentação, sem ensaio)
+- Semana base: vozes agudas na segunda e na quarta, vozes graves na terça e na quinta, ensaio geral na sexta, das 19h às 21h
+- Exceções por dia: trocar naipes, marcar ensaio geral, apresentação, recesso, feriado ou folga
+- Mais de um evento no mesmo dia e ensaios extras no fim de semana
+- Modelos de semana, cópia da semana anterior e feriados nacionais automáticos
 
-Legenda da planilha: **P** = presente · **F** = falta · **–** = não havia ensaio do naipe naquele dia.
+**Apresentações**
+- Local com link do Google Maps, roupa, repertório e horários (chegada, montagem, ensaio, início)
+- Checklist de equipamento e biblioteca de repertório
+
+**Presença**
+- Marcação de presença por evento, com falta justificada
+- Frequência por integrante e alerta de faltas seguidas
+
+**Relatórios e comunicação**
+- Relatório mensal em Excel e PDF, por naipe (Sopranos, Contraltos, Tenores, Baixos) e em ordem alfabética
+- Mensagens prontas para o grupo do WhatsApp (apresentação e agenda da semana)
+- Lembretes antes das apresentações
 
 ## Decisões de projeto
 
-- **100% offline:** os dados ficam em um banco SQLite local no próprio tablet. Não há servidor, nuvem nem custo mensal.
-- **Sem permissão de internet:** o app não solicita acesso à rede, portanto não consegue enviar dados dos integrantes para fora do dispositivo.
-- **Agenda flexível:** os naipes são associados a cada data de ensaio, e não a um dia fixo da semana.
-- **Faltas calculadas, não gravadas:** uma falta é inferida quando havia ensaio do naipe na data e não existe presença registrada.
+- **Sincronização entre aparelhos:** os dados ficam no Cloud Firestore, então regente e bolsistas veem as mesmas informações.
+- **Funciona sem internet:** o Firestore mantém uma cópia local e envia as alterações quando a conexão volta.
+- **Acesso restrito:** só contas criadas pelo administrador entram no app, e as regras do banco exigem login.
+- **Semana base + exceções:** o banco guarda apenas a semana padrão e os dias alterados, e não cada dia do ano.
+- **Faltas calculadas, não gravadas:** uma falta é inferida quando o naipe foi convocado e não existe presença registrada.
+- **Dados mínimos:** dos coralistas, só nome e naipe.
 
 ## Tecnologias
 
 - Kotlin
 - Jetpack Compose (interface)
-- Room + KSP (camada de persistência sobre SQLite)
-- Geração de planilhas `.xlsx`
+- Firebase Authentication e Cloud Firestore
+- Geração de planilhas `.xlsx` e PDF
 
-## Modelo de dados
+## Como rodar
 
-| Tabela | Descrição |
-|---|---|
-| `integrante` | Nome, naipe e se está ativo no coral |
-| `ensaio` | Data do ensaio e se é ensaio geral |
-| `ensaio_naipe` | Quais naipes ensaiam em cada data |
-| `presenca` | Qual integrante esteve presente em qual data |
+O arquivo `app/google-services.json` não está no repositório. Para rodar, crie um projeto no Firebase, registre um app Android com o pacote `com.eliezer.presencacoral` e coloque o arquivo baixado na pasta `app`.
 
 ## Roadmap
 
-- [x] Estrutura do projeto e modelo de dados
-- [ ] Banco de dados (DAOs e configuração do Room)
-- [ ] Tela de presença: naipe → nome → confirmação
-- [ ] Área do coordenador: cadastro de integrantes e agenda semanal
-- [ ] Exportação mensal para Excel
-- [ ] Backup e restauração do banco
+- [x] Estrutura do projeto
+- [x] Configuração do Firebase
+- [ ] Login
+- [ ] Camada de dados no Firestore
+- [ ] Calendário mensal
+- [ ] Detalhes e edição de eventos
+- [ ] Tela de presença
+- [ ] Cadastro de integrantes
+- [ ] Relatório em Excel e PDF
+- [ ] Mensagens para o WhatsApp
+- [ ] Lembretes e extras
 
 ## Autor
 
