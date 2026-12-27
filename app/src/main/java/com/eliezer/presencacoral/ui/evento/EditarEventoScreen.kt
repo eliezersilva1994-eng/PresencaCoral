@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.eliezer.presencacoral.agenda.AgendaPadrao
@@ -102,7 +103,7 @@ fun EditarEventoScreen(inicial: Evento, aoVoltar: () -> Unit, aoSalvar: (Evento)
         )
     }
 
-    Scaffold(topBar = { BarraSuperior(if (inicial.gravado || inicial.id.isNotBlank()) "Editar" else "Novo evento", aoVoltar) }) { espaco ->
+    Scaffold(containerColor = Color.Transparent, topBar = { BarraSuperior(if (inicial.gravado || inicial.id.isNotBlank()) "Editar" else "Novo evento", aoVoltar) }) { espaco ->
         Column(
             Modifier
                 .fillMaxSize()

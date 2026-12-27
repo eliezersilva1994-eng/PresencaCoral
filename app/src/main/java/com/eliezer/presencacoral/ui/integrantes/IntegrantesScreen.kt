@@ -37,6 +37,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -76,6 +77,7 @@ fun IntegrantesScreen(aoVoltar: () -> Unit, viewModel: IntegrantesViewModel = vi
     }
 
     Scaffold(
+        containerColor = Color.Transparent, // deixa aparecer a marca d'água do fundo
         topBar = {
             BarraSuperior("Integrantes (${integrantes.count { it.ativo }})", aoVoltar) {
                 BotaoIcone(R.drawable.ic_importar, "Importar planilha") { escolherArquivo.launch(arrayOf(TIPO_XLSX)) }

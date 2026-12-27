@@ -85,6 +85,7 @@ fun CalendarioScreen(
     }
 
     Scaffold(
+        containerColor = Color.Transparent, // deixa aparecer a marca d'água do fundo
         topBar = {
             BarraSuperior("Coral") {
                 BotaoIcone(R.drawable.ic_pessoas, "Integrantes", aoAbrirIntegrantes)

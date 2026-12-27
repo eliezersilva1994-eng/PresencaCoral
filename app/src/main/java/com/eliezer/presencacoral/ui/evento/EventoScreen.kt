@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -64,7 +65,7 @@ fun EventoScreen(
     var confirmarExclusao by remember { mutableStateOf(false) }
     BackHandler(onBack = aoVoltar)
 
-    Scaffold(topBar = {
+    Scaffold(containerColor = Color.Transparent, topBar = {
         BarraSuperior(Agenda.rotulo(evento), aoVoltar) {
             BotaoIcone(R.drawable.ic_compartilhar, "Compartilhar no WhatsApp") {
                 Compartilhar.texto(contexto, Mensagens.doEvento(evento))

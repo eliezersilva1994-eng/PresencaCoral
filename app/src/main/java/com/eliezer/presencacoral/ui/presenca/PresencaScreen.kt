@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,7 +60,7 @@ fun PresencaScreen(
         .filter { busca.isBlank() || ImportadorIntegrantes.chave(it.nome).contains(ImportadorIntegrantes.chave(busca)) }
     val presentes = ativos.count(presente)
 
-    Scaffold(topBar = {
+    Scaffold(containerColor = Color.Transparent, topBar = {
         BarraSuperior("Presença · ${evento.data.format(DateTimeFormatter.ofPattern("dd/MM"))}", aoVoltar)
     }) { espaco ->
         Column(Modifier.fillMaxSize().padding(espaco)) {

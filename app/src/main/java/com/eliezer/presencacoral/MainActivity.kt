@@ -4,9 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -18,7 +21,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eliezer.presencacoral.agenda.Agenda
 import com.eliezer.presencacoral.auth.AuthRepository
@@ -32,7 +39,24 @@ import com.eliezer.presencacoral.ui.integrantes.IntegrantesScreen
 import com.eliezer.presencacoral.ui.login.LoginScreen
 import com.eliezer.presencacoral.ui.presenca.PresencaScreen
 import com.eliezer.presencacoral.ui.relatorio.RelatorioScreen
+import com.eliezer.presencacoral.ui.theme.CoresEvento
 import com.eliezer.presencacoral.ui.theme.PresencaCoralTheme
+
+/** Símbolo do coral bem clarinho no canto inferior direito, atrás de todas as telas. */
+@Composable
+private fun MarcaDagua() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+        Image(
+            painter = painterResource(R.drawable.logo_coral),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(CoresEvento.VozesAgudas),
+            alpha = 0.14f, // bem clarinho, como marca d'água
+            modifier = Modifier
+                .size(260.dp)
+                .offset(x = 40.dp, y = 30.dp)
+        )
+    }
+}
 
 private enum class Tela { CALENDARIO, EVENTO, EDITAR, PRESENCA, INTEGRANTES, RELATORIO }
 
@@ -54,6 +78,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    MarcaDagua()
                     val atual = usuario
                     if (atual == null) {
                         Box(Modifier.safeDrawingPadding()) { LoginScreen() }

@@ -30,6 +30,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -97,7 +98,7 @@ fun RelatorioScreen(vm: AppViewModel, mesInicial: YearMonth, aoVoltar: () -> Uni
         }
     }
 
-    Scaffold(topBar = { BarraSuperior("Relatório mensal", aoVoltar) }) { espaco ->
+    Scaffold(containerColor = Color.Transparent, topBar = { BarraSuperior("Relatório mensal", aoVoltar) }) { espaco ->
         Column(
             Modifier
                 .fillMaxSize()
